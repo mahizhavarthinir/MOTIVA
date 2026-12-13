@@ -1,0 +1,8 @@
+<% if (flash && flash.message) { %>
+  <div class="alert alert-<%= flash.type === 'error' ? 'error' : flash.type === 'info' ? 'info' : 'success' %>" role="alert">
+    <span><%= flash.message %></span>
+    <button type="button" class="btn-icon" onclick="this.parentElement.remove()" aria-label="Dismiss alert" style="border:none; padding:0.2rem;">
+      &times;
+    </button>
+  </div>
+<% } %>

@@ -1,0 +1,91 @@
+<%
+  const isCompleted = task.status === 'Completed';
+  const isOverdue = !isCompleted && task.due_date && task.due_date < todayYmd;
+  const statusClass = task.status === 'In Progress' ? 'in-progress' : task.status;
+%>
+<article class="task-card <%= isCompleted ? 'is-completed' : '' %>">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex flex-wrap items-center gap-1">
+      <span class="badge badge-category"><%= task.category %></span>
+      <span class="badge badge-priority-<%= task.priority %>"><%= task.priority %></span>
+      <span class="badge badge-status-<%= statusClass %>"><%= task.status %></span>
+      <% if (isOverdue) { %>
+        <span class="badge badge-overdue">Overdue &bull; <%= task.due_date %></span>
+      <% } else if (task.due_date) { %>
+        <span class="text-xs text-muted">Due <%= task.due_date %></span>
+      <% } %>
+      <% if (task.reminder_at) { %>
+        <span class="text-xs" style="color:var(--lavender-700);">
+          &#128276; <span class="js-local-datetime" data-iso="<%= task.reminder_at %>"><%= task.reminder_at %></span>
+        </span>
+      <% } %>
+    </div>
+
+    <div class="flex items-center gap-1">
+      <form action="/tasks/<%= task.id %>/status" method="POST" style="display:inline-flex;">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <select name="status" class="form-control" style="padding:0.3rem 0.55rem; font-size:0.78rem; width:auto;" onchange="this.form.submit()" aria-label="Change task status">
+          <option value="Pending" <%= task.status === 'Pending' ? 'selected' : '' %>>Pending</option>
+          <option value="In Progress" <%= task.status === 'In Progress' ? 'selected' : '' %>>In Progress</option>
+          <option value="Completed" <%= task.status === 'Completed' ? 'selected' : '' %>>Completed</option>
+        </select>
+      </form>
+
+      <a href="/tasks/<%= task.id %>/edit" class="btn-icon" title="Edit task" aria-label="Edit <%= task.title %>">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </a>
+
+      <button
+        type="button"
+        class="btn-icon js-delete-task"
+        data-delete-url="/tasks/<%= task.id %>/delete"
+        data-task-title="<%= task.title %>"
+        title="Delete task"
+        aria-label="Delete <%= task.title %>"
+        style="color:var(--rose-600);"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mt-1">
+    <h3 class="task-card-title"><%= task.title %></h3>
+    <% if (task.description) { %>
+      <p class="text-sm text-muted" style="margin:0.3rem 0 0;"><%= task.description %></p>
+    <% } %>
+  </div>
+
+  <% if (task.personal_reason || task.starter_action) { %>
+    <div class="task-motivation-strip">
+      <% if (task.personal_reason) { %>
+        <div class="text-xs" style="color:var(--navy-800);">
+          <strong>Why it matters:</strong> "<%= task.personal_reason %>"
+        </div>
+      <% } %>
+      <% if (task.starter_action) { %>
+        <div class="text-xs" style="color:var(--lavender-700); margin-top:0.2rem;">
+          <strong>2-Min Starter:</strong> <%= task.starter_action %>
+        </div>
+      <% } %>
+    </div>
+  <% } %>
+
+  <div class="flex flex-wrap items-center justify-between gap-2 mt-2" style="padding-top:0.45rem;">
+    <span class="text-xs text-muted">Est. duration: <strong><%= task.estimated_minutes || 30 %> min</strong></span>
+    <% if (!isCompleted) { %>
+      <button
+        type="button"
+        class="btn btn-starter js-open-starter <%= task.starter_completed ? 'completed' : '' %>"
+        data-task-id="<%= task.id %>"
+        data-task-title="<%= task.title %>"
+        data-task-starter="<%= task.starter_action || '' %>"
+        data-task-minutes="<%= task.estimated_minutes || 30 %>"
+        data-task-status="<%= task.status %>"
+        data-task-reason="<%= task.personal_reason || '' %>"
+      >
+        <%= task.starter_completed ? '2-Min Starter Done' : 'START MY 2-MINUTE ACTION' %>
+      </button>
+    <% } %>
+  </div>
+</article>

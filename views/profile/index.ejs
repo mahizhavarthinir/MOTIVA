@@ -1,0 +1,79 @@
+<%- include('../partials/head') %>
+<%
+  const initials = currentUser.name.split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
+%>
+<div class="app-shell">
+  <%- include('../partials/sidebar') %>
+
+  <div class="main-area">
+    <%- include('../partials/topbar', { topbarTitle: 'My Profile' }) %>
+
+    <main class="content-container">
+      <%- include('../partials/flash') %>
+
+      <div style="max-width:760px; margin:0 auto;">
+        <div class="card mb-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="avatar-circle" style="width:68px; height:68px; font-size:1.4rem; background:<%= currentUser.avatar_color %>;">
+              <%= initials %>
+            </div>
+            <div>
+              <h1 style="margin:0; font-size:1.5rem;"><%= currentUser.name %></h1>
+              <div class="text-sm text-muted"><%= currentUser.email %></div>
+              <div class="text-xs text-muted mt-1">Member since <span class="js-local-datetime" data-iso="<%= currentUser.created_at %>"><%= currentUser.created_at %></span></div>
+            </div>
+          </div>
+
+          <div class="grid-3 mt-3">
+            <div class="stat-card stat-accent-lavender">
+              <div class="stat-label">Tasks Created</div>
+              <div class="stat-value"><%= stats.totalTasks %></div>
+            </div>
+            <div class="stat-card stat-accent-emerald">
+              <div class="stat-label">Tasks Completed</div>
+              <div class="stat-value"><%= stats.completedTasks %></div>
+            </div>
+            <div class="stat-card stat-accent-blue">
+              <div class="stat-label">2-Min Starters Done</div>
+              <div class="stat-value"><%= stats.startersDone %></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title mb-2">Edit Profile</h2>
+          <form action="/profile" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+            <div class="form-group">
+              <label class="form-label" for="profName">Full Name</label>
+              <input class="form-control" id="profName" name="name" type="text" required minlength="2" maxlength="80" value="<%= currentUser.name %>" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="profBio">Personal Bio / Vision Statement</label>
+              <textarea class="form-control" id="profBio" name="bio" rows="3" maxlength="300" placeholder="Remind yourself of who you are becoming..."><%= currentUser.bio || '' %></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Avatar Accent Color</label>
+              <div class="flex flex-wrap gap-2">
+                <% avatarColors.forEach(color => { %>
+                  <label class="flex items-center gap-1" style="cursor:pointer;">
+                    <input type="radio" name="avatar_color" value="<%= color %>" <%= currentUser.avatar_color === color ? 'checked' : '' %> />
+                    <span style="display:inline-block; width:24px; height:24px; border-radius:50%; background:<%= color %>; border:2px solid #fff; box-shadow:0 0 0 1px #cbd5e1;"></span>
+                  </label>
+                <% }) %>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save Profile</button>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('../partials/modals') %>
+<%- include('../partials/scripts') %>

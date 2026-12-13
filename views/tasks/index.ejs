@@ -1,0 +1,117 @@
+<%- include('../partials/head') %>
+<div class="app-shell">
+  <%- include('../partials/sidebar') %>
+
+  <div class="main-area">
+    <%- include('../partials/topbar', { topbarTitle: pageHeading }) %>
+
+    <main class="content-container">
+      <%- include('../partials/flash') %>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h1 style="margin:0; font-size:1.6rem;"><%= pageHeading %></h1>
+          <p class="text-sm text-muted" style="margin:0.2rem 0 0;"><%= pageSubtitle %></p>
+        </div>
+        <div class="flex gap-1">
+          <button type="button" class="btn btn-secondary btn-sm" data-open-modal="quickCreateTaskModal">Quick Add Modal</button>
+          <a href="/tasks/new" class="btn btn-primary btn-sm">+ New Task Page</a>
+        </div>
+      </div>
+
+      <!-- Search, Filters, Sorting -->
+      <form class="filter-bar" method="GET" action="<%= viewScope === 'today' ? '/tasks/today' : viewScope === 'upcoming' ? '/tasks/upcoming' : viewScope === 'completed' ? '/tasks/completed' : '/tasks' %>">
+        <div>
+          <label class="form-label text-xs" for="filterSearch">Search Title</label>
+          <input class="form-control" id="filterSearch" name="q" type="text" value="<%= filters.q %>" placeholder="Search tasks..." />
+        </div>
+
+        <div>
+          <label class="form-label text-xs" for="filterCategory">Category</label>
+          <select class="form-control" id="filterCategory" name="category">
+            <option value="">All Categories</option>
+            <% categories.forEach(cat => { %>
+              <option value="<%= cat %>" <%= filters.category === cat ? 'selected' : '' %>><%= cat %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div>
+          <label class="form-label text-xs" for="filterPriority">Priority</label>
+          <select class="form-control" id="filterPriority" name="priority">
+            <option value="">All Priorities</option>
+            <% priorities.forEach(p => { %>
+              <option value="<%= p %>" <%= filters.priority === p ? 'selected' : '' %>><%= p %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div>
+          <label class="form-label text-xs" for="filterStatus">Status</label>
+          <select class="form-control" id="filterStatus" name="status">
+            <option value="">All Statuses</option>
+            <% statuses.forEach(s => { %>
+              <option value="<%= s %>" <%= filters.status === s ? 'selected' : '' %>><%= s %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div>
+          <label class="form-label text-xs" for="filterSort">Sort By</label>
+          <select class="form-control" id="filterSort" name="sort">
+            <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Newest first</option>
+            <option value="oldest" <%= filters.sort === 'oldest' ? 'selected' : '' %>>Oldest first</option>
+            <option value="highest_priority" <%= filters.sort === 'highest_priority' ? 'selected' : '' %>>Highest priority</option>
+            <option value="nearest_deadline" <%= filters.sort === 'nearest_deadline' ? 'selected' : '' %>>Nearest deadline</option>
+          </select>
+        </div>
+
+        <% if (viewScope === 'all') { %>
+          <div style="grid-column: 1 / -1; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; padding-top:0.25rem;">
+            <div class="flex flex-wrap items-center gap-1">
+              <span class="text-xs fw-600 text-muted">Due Filter:</span>
+              <select class="form-control" name="due" style="width:auto; padding:0.38rem 0.65rem; font-size:0.82rem;">
+                <option value="all" <%= filters.due === 'all' ? 'selected' : '' %>>All Tasks</option>
+                <option value="today" <%= filters.due === 'today' ? 'selected' : '' %>>Today's Tasks</option>
+                <option value="upcoming" <%= filters.due === 'upcoming' ? 'selected' : '' %>>Upcoming Tasks</option>
+                <option value="overdue" <%= filters.due === 'overdue' ? 'selected' : '' %>>Overdue Tasks</option>
+                <option value="pending" <%= filters.due === 'pending' ? 'selected' : '' %>>Pending Only</option>
+                <option value="completed" <%= filters.due === 'completed' ? 'selected' : '' %>>Completed Only</option>
+              </select>
+            </div>
+            <div class="flex gap-1">
+              <a href="/tasks" class="btn btn-outline btn-sm">Reset</a>
+              <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+            </div>
+          </div>
+        <% } else { %>
+          <div class="flex gap-1">
+            <a href="<%= viewScope === 'today' ? '/tasks/today' : viewScope === 'upcoming' ? '/tasks/upcoming' : '/tasks/completed' %>" class="btn btn-outline btn-sm">Reset</a>
+            <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+          </div>
+        <% } %>
+      </form>
+
+      <div class="text-xs text-muted mb-2">
+        Showing <strong><%= tasks.length %></strong> task<%= tasks.length === 1 ? '' : 's' %>
+      </div>
+
+      <% if (tasks.length === 0) { %>
+        <div class="empty-state">
+          <h3 style="margin:0 0 0.35rem;">No tasks match this view</h3>
+          <p class="text-sm text-muted" style="margin:0 0 1rem;">Create a new task or adjust your filters to see more tasks.</p>
+          <button type="button" class="btn btn-primary" data-open-modal="quickCreateTaskModal">+ Create New Task</button>
+        </div>
+      <% } else { %>
+        <div class="task-list">
+          <% tasks.forEach(task => { %>
+            <%- include('../partials/taskCard', { task, todayYmd }) %>
+          <% }) %>
+        </div>
+      <% } %>
+    </main>
+  </div>
+</div>
+
+<%- include('../partials/modals') %>
+<%- include('../partials/scripts') %>

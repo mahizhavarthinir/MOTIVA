@@ -1,0 +1,41 @@
+{
+  "name": "motiva-task-manager",
+  "version": "1.0.0",
+  "description": "MOTIVA - Your Personal Productivity Companion. A full-stack motivational task management application.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/*.test.js",
+    "migrate:backup": "node scripts/backup-sqlite.js",
+    "migrate:pg": "node scripts/migrate-sqlite-to-pg.js"
+  },
+  "keywords": [
+    "task-manager",
+    "productivity",
+    "motivation",
+    "express",
+    "postgresql",
+    "ejs"
+  ],
+  "author": "MOTIVA",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "chart.js": "^4.4.8",
+    "connect-pg-simple": "^10.0.0",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "express-validator": "^7.2.1",
+    "helmet": "^8.0.0",
+    "node-cron": "^3.0.3",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "better-sqlite3": "^13.2.0",
+    "supertest": "^7.0.0"
+  }
+}

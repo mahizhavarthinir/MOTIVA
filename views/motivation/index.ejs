@@ -1,0 +1,224 @@
+<%- include('../partials/head') %>
+<div class="app-shell">
+  <%- include('../partials/sidebar') %>
+
+  <div class="main-area">
+    <%- include('../partials/topbar', { topbarTitle: 'Motivation Center' }) %>
+
+    <main class="content-container">
+      <%- include('../partials/flash') %>
+
+      <!-- Daily Quote & Encouragement Banner -->
+      <section class="hero-banner">
+        <div style="flex:1;">
+          <span class="future-self-tag" style="background:rgba(255,255,255,0.16); color:#fff;">Daily Inspiration &bull; <%= dailyQuote.category %></span>
+          <h1 style="margin:0.75rem 0 0.35rem; font-size:1.55rem; line-height:1.3;">"<%= dailyQuote.quote %>"</h1>
+          <p class="text-sm" style="color:#c7d2fe; margin:0 0 1rem;">&mdash; <%= dailyQuote.author %></p>
+          <form action="/motivation/quotes/favorite" method="POST" style="display:inline;">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <input type="hidden" name="quote" value="<%= dailyQuote.quote %>" />
+            <input type="hidden" name="author" value="<%= dailyQuote.author %>" />
+            <input type="hidden" name="category" value="<%= dailyQuote.category %>" />
+            <button type="submit" class="btn btn-sm" style="background:#ffffff; color:#1e1b4b;">
+              <%= favoriteSet.has(dailyQuote.quote) ? '★ Saved in Favorites' : '☆ Save to Favorite Quotes' %>
+            </button>
+          </form>
+        </div>
+
+        <div class="card" style="max-width:340px; background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.2); color:#fff;">
+          <div class="text-xs fw-700" style="text-transform:uppercase; letter-spacing:0.06em; color:#ddd6fe;">Daily Encouragement</div>
+          <h3 style="margin:0.35rem 0 0.25rem; color:#fff;"><%= encouragement.title %></h3>
+          <p class="text-sm" style="margin:0; color:#e2e8f0;"><%= encouragement.message %></p>
+        </div>
+      </section>
+
+      <!-- Personal Goals + Small-Step Suggestions -->
+      <section class="grid-2 mb-3">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Personal Goals</h2>
+            <span class="text-xs text-muted"><%= goals.length %> total</span>
+          </div>
+
+          <form action="/motivation/goals" method="POST" class="mb-2" style="padding:0.9rem; background:var(--surface-subtle); border-radius:12px; border:1px solid var(--border);">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <div class="form-group">
+              <label class="form-label" for="goalTitle">Add a Personal Goal</label>
+              <input class="form-control" id="goalTitle" name="title" type="text" required maxlength="140" placeholder="e.g., Build 3 full-stack portfolio projects" />
+            </div>
+            <div class="grid-2" style="gap:0.65rem;">
+              <div class="form-group" style="margin-bottom:0;">
+                <input class="form-control" name="description" type="text" maxlength="500" placeholder="Why this goal matters..." />
+              </div>
+              <div class="flex gap-1">
+                <input class="form-control" name="target_date" type="date" aria-label="Target Date" />
+                <button type="submit" class="btn btn-primary btn-sm">Add Goal</button>
+              </div>
+            </div>
+          </form>
+
+          <% if (goals.length === 0) { %>
+            <p class="text-sm text-muted">No personal goals added yet. Set one meaningful milestone above.</p>
+          <% } else { %>
+            <div class="flex" style="flex-direction:column; gap:0.65rem;">
+              <% goals.forEach(goal => { %>
+                <div class="card" style="padding:0.85rem 1rem; box-shadow:none;">
+                  <div class="flex items-center justify-between gap-2">
+                    <div>
+                      <div class="fw-700 text-sm" style="<%= goal.status === 'Completed' ? 'text-decoration:line-through; color:var(--slate-500);' : '' %>"><%= goal.title %></div>
+                      <% if (goal.description) { %>
+                        <div class="text-xs text-muted"><%= goal.description %></div>
+                      <% } %>
+                      <% if (goal.target_date) { %>
+                        <div class="text-xs text-muted mt-1">Target: <%= goal.target_date %></div>
+                      <% } %>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <form action="/motivation/goals/<%= goal.id %>/status" method="POST" style="display:inline-flex;">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                        <select name="status" class="form-control" style="padding:0.28rem 0.5rem; font-size:0.76rem; width:auto;" onchange="this.form.submit()" aria-label="Goal status">
+                          <option value="Active" <%= goal.status === 'Active' ? 'selected' : '' %>>Active</option>
+                          <option value="Completed" <%= goal.status === 'Completed' ? 'selected' : '' %>>Completed</option>
+                          <option value="Paused" <%= goal.status === 'Paused' ? 'selected' : '' %>>Paused</option>
+                        </select>
+                      </form>
+                      <form action="/motivation/goals/<%= goal.id %>/delete" method="POST" style="display:inline;">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                        <button type="submit" class="btn-icon" title="Delete goal" style="color:var(--rose-600);">&times;</button>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+
+        <div class="flex" style="flex-direction:column; gap:1.25rem;">
+          <!-- Achievement Milestones -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Achievements</h2>
+            </div>
+            <div class="grid-2" style="gap:0.75rem;">
+              <% achievements.forEach(ach => { %>
+                <div style="padding:0.75rem; border-radius:12px; border:1px solid <%= ach.unlocked ? '#a7f3d0' : 'var(--border)' %>; background:<%= ach.unlocked ? 'var(--emerald-50)' : 'var(--surface-subtle)' %>;">
+                  <div class="flex items-center justify-between">
+                    <span class="fw-700 text-sm"><%= ach.title %></span>
+                    <span class="badge <%= ach.unlocked ? 'badge-status-Completed' : 'badge-status-Pending' %>"><%= ach.unlocked ? 'Unlocked' : `${ach.progress}/${ach.target}` %></span>
+                  </div>
+                  <p class="text-xs text-muted" style="margin:0.3rem 0 0;"><%= ach.description %></p>
+                </div>
+              <% }) %>
+            </div>
+          </div>
+
+          <!-- Small-Step Suggestions -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Small-Step Suggestions</h2>
+            </div>
+            <ul style="margin:0; padding-left:1.15rem; display:flex; flex-direction:column; gap:0.45rem;">
+              <% smallSteps.forEach(step => { %>
+                <li class="text-sm text-muted"><%= step %></li>
+              <% }) %>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Future-Self Message Previews -->
+      <% if (futureSelfPreviews.length > 0) { %>
+        <section class="card mb-3">
+          <div class="card-header">
+            <div>
+              <span class="future-self-tag">Future-Self Motivation Engine</span>
+              <h2 class="card-title mt-1">Personalized Messages for Your Active Tasks</h2>
+            </div>
+          </div>
+          <div class="grid-3">
+            <% futureSelfPreviews.forEach(msg => { %>
+              <div class="future-self-card" style="margin-bottom:0;">
+                <div class="fw-700 text-sm mb-1"><%= msg.taskTitle %></div>
+                <p class="text-sm fw-600" style="color:var(--lavender-700); margin:0 0 0.35rem;">"<%= msg.headline %>"</p>
+                <p class="text-xs text-muted" style="margin:0 0 0.35rem;"><%= msg.body %></p>
+                <p class="text-xs" style="margin:0;"><strong>Start small:</strong> <%= msg.actionPrompt %></p>
+              </div>
+            <% }) %>
+          </div>
+        </section>
+      <% } %>
+
+      <!-- Quote Categories & Explorer + Saved Favorites -->
+      <section class="grid-dashboard">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Motivational Quote Library</h2>
+          </div>
+
+          <div class="flex flex-wrap gap-1 mb-2">
+            <a href="/motivation" class="btn btn-sm <%= selectedCategory === 'All' ? 'btn-primary' : 'btn-outline' %>">All</a>
+            <% categories.forEach(cat => { %>
+              <a href="/motivation?category=<%= encodeURIComponent(cat) %>" class="btn btn-sm <%= selectedCategory === cat ? 'btn-primary' : 'btn-outline' %>"><%= cat %></a>
+            <% }) %>
+          </div>
+
+          <div class="grid-2">
+            <% quotes.forEach(q => { %>
+              <div class="card" style="padding:1rem; background:var(--surface-subtle); box-shadow:none;">
+                <span class="badge badge-category mb-1"><%= q.category %></span>
+                <p class="text-sm fw-600" style="margin:0.35rem 0;">"<%= q.quote %>"</p>
+                <div class="flex items-center justify-between gap-1 mt-1">
+                  <span class="text-xs text-muted">&mdash; <%= q.author %></span>
+                  <form action="/motivation/quotes/favorite" method="POST" style="display:inline;">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <input type="hidden" name="quote" value="<%= q.quote %>" />
+                    <input type="hidden" name="author" value="<%= q.author %>" />
+                    <input type="hidden" name="category" value="<%= q.category %>" />
+                    <button type="submit" class="btn btn-sm <%= favoriteSet.has(q.quote) ? 'btn-secondary' : 'btn-outline' %>">
+                      <%= favoriteSet.has(q.quote) ? '★ Saved' : '☆ Save' %>
+                    </button>
+                  </form>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">My Favorite Quotes</h2>
+            <span class="text-xs text-muted"><%= favoriteQuotes.length %> saved</span>
+          </div>
+
+          <% if (favoriteQuotes.length === 0) { %>
+            <div class="empty-state">
+              <p class="text-sm text-muted" style="margin:0;">Click "Save" on any quote to keep your personal favorites close.</p>
+            </div>
+          <% } else { %>
+            <div class="flex" style="flex-direction:column; gap:0.75rem;">
+              <% favoriteQuotes.forEach(fq => { %>
+                <div class="future-self-card" style="margin-bottom:0; padding:0.9rem;">
+                  <p class="text-sm fw-600" style="margin:0 0 0.25rem;">"<%= fq.quote %>"</p>
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-xs text-muted">&mdash; <%= fq.author %> (<%= fq.category %>)</span>
+                    <form action="/motivation/quotes/favorite" method="POST" style="display:inline;">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                      <input type="hidden" name="quote" value="<%= fq.quote %>" />
+                      <input type="hidden" name="author" value="<%= fq.author %>" />
+                      <input type="hidden" name="category" value="<%= fq.category %>" />
+                      <button type="submit" class="btn btn-outline btn-sm">Remove</button>
+                    </form>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<%- include('../partials/modals') %>
+<%- include('../partials/scripts') %>

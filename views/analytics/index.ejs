@@ -1,0 +1,151 @@
+<%- include('../partials/head') %>
+<div class="app-shell">
+  <%- include('../partials/sidebar') %>
+
+  <div class="main-area">
+    <%- include('../partials/topbar', { topbarTitle: 'Productivity Tracker' }) %>
+
+    <main class="content-container">
+      <%- include('../partials/flash') %>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h1 style="margin:0; font-size:1.6rem;">Productivity Tracker</h1>
+          <p class="text-sm text-muted" style="margin:0.2rem 0 0;">Honest metrics from your real task history—celebrating steady progress without pressure.</p>
+        </div>
+        <span class="badge badge-category"><%= encouragement.badge %></span>
+      </div>
+
+      <!-- Summary Metric Cards -->
+      <section class="stats-grid">
+        <div class="stat-card stat-accent-lavender">
+          <div class="stat-label">Daily Completion</div>
+          <div class="stat-value"><%= analytics.dailyCompletionPct %>%</div>
+          <div class="stat-sub"><%= analytics.counts.completedToday %> finished today</div>
+        </div>
+
+        <div class="stat-card stat-accent-blue">
+          <div class="stat-label">Weekly Completed</div>
+          <div class="stat-value"><%= analytics.counts.weeklyCompletedTotal %></div>
+          <div class="stat-sub">Last 7 days</div>
+        </div>
+
+        <div class="stat-card stat-accent-navy">
+          <div class="stat-label">Monthly Completed</div>
+          <div class="stat-value"><%= analytics.counts.monthlyCompletedTotal %></div>
+          <div class="stat-sub">Last 30 days</div>
+        </div>
+
+        <div class="stat-card stat-accent-emerald">
+          <div class="stat-label">Overall Rate</div>
+          <div class="stat-value"><%= analytics.overallCompletionPct %>%</div>
+          <div class="stat-sub"><%= analytics.counts.completed %> of <%= analytics.counts.total %> tasks</div>
+        </div>
+
+        <div class="stat-card stat-accent-amber">
+          <div class="stat-label">Consistency Streak</div>
+          <div class="stat-value"><%= analytics.streak %>d</div>
+          <div class="stat-sub">Rest days never erase wins</div>
+        </div>
+
+        <div class="stat-card stat-accent-rose">
+          <div class="stat-label">Best Achievement</div>
+          <div class="stat-value"><%= analytics.bestDayCount %></div>
+          <div class="stat-sub"><%= analytics.bestDay ? `Best day (${analytics.bestDay})` : 'Complete a task to start' %></div>
+        </div>
+      </section>
+
+      <!-- Charts Row 1 -->
+      <section class="grid-2 mb-3">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Weekly Productivity (7 Days)</h2>
+            <span class="text-xs text-muted">Completed vs Created</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="weeklyProgressChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Monthly Productivity (30 Days)</h2>
+            <span class="text-xs text-muted">Best streak: <%= analytics.bestStreak %> day<%= analytics.bestStreak === 1 ? '' : 's' %></span>
+          </div>
+          <div class="chart-box">
+            <canvas id="monthlyProductivityChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Charts Row 2 -->
+      <section class="grid-2 mb-3">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Category Progress</h2>
+          </div>
+          <div class="chart-box">
+            <canvas id="categoryBreakdownChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Overall Status Distribution</h2>
+          </div>
+          <div class="chart-box">
+            <canvas id="dailyProductivityChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Completed Task History -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Completed Task History</h2>
+          <span class="text-xs text-muted">Most recent <%= analytics.completedHistory.length %> completed tasks</span>
+        </div>
+
+        <% if (analytics.completedHistory.length === 0) { %>
+          <div class="empty-state">
+            <p class="text-sm text-muted" style="margin:0;">Your completed tasks will appear here as a record of your achievements.</p>
+          </div>
+        <% } else { %>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Task</th>
+                  <th>Category</th>
+                  <th>Priority</th>
+                  <th>Completed At</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% analytics.completedHistory.forEach(item => { %>
+                  <tr>
+                    <td>
+                      <div class="fw-600"><%= item.title %></div>
+                      <% if (item.personal_reason) { %>
+                        <div class="text-xs text-muted">Why: <%= item.personal_reason %></div>
+                      <% } %>
+                    </td>
+                    <td><span class="badge badge-category"><%= item.category %></span></td>
+                    <td><span class="badge badge-priority-<%= item.priority %>"><%= item.priority %></span></td>
+                    <td class="text-xs text-muted js-local-datetime" data-iso="<%= item.completed_at %>"><%= item.completed_at %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script type="application/json" id="motiva-chart-data"><%- JSON.stringify(analytics) %></script>
+<script src="/vendor/chart.js/chart.umd.min.js"></script>
+<script src="/js/charts.js"></script>
+<%- include('../partials/modals') %>
+<%- include('../partials/scripts') %>

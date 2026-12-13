@@ -1,0 +1,166 @@
+<!-- Quick Create Task Modal -->
+<div class="modal-backdrop" id="quickCreateTaskModal" role="dialog" aria-modal="true" aria-labelledby="quickCreateTitle">
+  <div class="modal-dialog">
+    <div class="flex items-center justify-between mb-2">
+      <div>
+        <h3 id="quickCreateTitle" style="margin:0;">Create New Task</h3>
+        <p class="text-xs text-muted" style="margin:0.15rem 0 0;">Connect your task to your purpose and a tiny 2-minute start.</p>
+      </div>
+      <button type="button" class="btn-icon" data-close-modal="quickCreateTaskModal" aria-label="Close">&times;</button>
+    </div>
+
+    <form action="/tasks" method="POST">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <input type="hidden" name="tz_offset" value="0" />
+
+      <div class="form-group">
+        <label class="form-label" for="qcTitle">Task Title *</label>
+        <input class="form-control" id="qcTitle" name="title" type="text" required maxlength="160" placeholder="e.g., Learn JavaScript async patterns" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="qcDescription">Description</label>
+        <textarea class="form-control" id="qcDescription" name="description" rows="2" placeholder="Optional notes or details..."></textarea>
+      </div>
+
+      <div class="grid-2" style="gap:0.75rem;">
+        <div class="form-group">
+          <label class="form-label" for="qcCategory">Category</label>
+          <select class="form-control" id="qcCategory" name="category">
+            <option value="Personal">Personal</option>
+            <option value="Education">Education</option>
+            <option value="Work">Work</option>
+            <option value="Projects">Projects</option>
+            <option value="Health">Health</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="qcPriority">Priority</label>
+          <select class="form-control" id="qcPriority" name="priority">
+            <option value="Low">Low</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="High">High</option>
+            <option value="Urgent">Urgent</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-3" style="gap:0.75rem;">
+        <div class="form-group">
+          <label class="form-label" for="qcStart">Start Date</label>
+          <input class="form-control" id="qcStart" name="start_date" type="date" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="qcDue">Due Date</label>
+          <input class="form-control" id="qcDue" name="due_date" type="date" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="qcEst">Est. Minutes</label>
+          <input class="form-control" id="qcEst" name="estimated_minutes" type="number" min="2" max="1440" value="30" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="qcReminder">Reminder Date & Time (Optional)</label>
+        <input class="form-control" id="qcReminder" name="reminder_at" type="datetime-local" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="qcReason">Why is this task important to you?</label>
+        <input class="form-control" id="qcReason" name="personal_reason" type="text" maxlength="500" placeholder="e.g., I want to become a professional full-stack developer." />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="qcStarter">What is the smallest action you can take in two minutes?</label>
+        <input class="form-control" id="qcStarter" name="starter_action" type="text" maxlength="300" placeholder="e.g., Open my code editor and write one function." />
+      </div>
+
+      <div class="flex items-center justify-between gap-2 mt-2">
+        <a href="/tasks/new" class="text-xs fw-600" style="color:var(--lavender-700);">Open full form page &rarr;</a>
+        <div class="flex gap-1">
+          <button type="button" class="btn btn-outline" data-close-modal="quickCreateTaskModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Task</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Two-Minute Starter ("Just Start") Modal -->
+<div class="modal-backdrop" id="starterModal" role="dialog" aria-modal="true" aria-labelledby="starterTaskTitle">
+  <div class="modal-dialog">
+    <div class="flex items-center justify-between mb-2">
+      <span class="future-self-tag">Just Start &bull; 2-Minute Action</span>
+      <button type="button" class="btn-icon" data-close-modal="starterModal" aria-label="Close">&times;</button>
+    </div>
+
+    <h3 id="starterTaskTitle" style="margin:0.25rem 0 0.25rem;">Task Title</h3>
+    <div class="flex items-center gap-2 text-xs text-muted mb-2">
+      <span id="starterDurationText">30 min estimated</span>
+      <span>&bull;</span>
+      <span>Status: <strong id="starterStatusText">Pending</strong></span>
+    </div>
+
+    <div class="task-motivation-strip">
+      <div class="text-xs fw-700" style="color:var(--lavender-700); text-transform:uppercase; letter-spacing:0.05em;">Your 2-Minute Starter</div>
+      <div id="starterActionText" class="fw-600" style="margin-top:0.25rem; font-size:0.98rem;"></div>
+      <div id="starterReasonText" class="text-xs text-muted" style="margin-top:0.35rem;"></div>
+    </div>
+
+    <div class="timer-ring-box">
+      <div class="timer-countdown" id="starterCountdown">02:00</div>
+      <div class="progress-track mt-1" style="max-width:280px;">
+        <div class="progress-fill" id="starterProgressFill" style="width:0%;"></div>
+      </div>
+      <p class="text-xs text-muted mt-1" style="margin-bottom:0;">No pressure to finish the whole task—just begin for two minutes.</p>
+    </div>
+
+    <div class="alert alert-success" id="starterFeedbackMsg" style="display:none; margin-bottom:0.75rem;"></div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <button type="button" class="btn btn-primary" id="starterStartTimerBtn">Start 2:00 Countdown</button>
+      <button type="button" class="btn btn-secondary" id="starterCompleteBtn">Mark Starter Completed</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-backdrop" id="deleteConfirmModal" role="dialog" aria-modal="true" aria-labelledby="deleteConfirmHeading">
+  <div class="modal-dialog" style="max-width:420px;">
+    <h3 id="deleteConfirmHeading" style="margin-top:0;">Delete Task?</h3>
+    <p class="text-sm text-muted">Are you sure you want to delete <strong id="deleteConfirmTitle">this task</strong>? This action cannot be undone.</p>
+    <form id="deleteConfirmForm" method="POST" action="">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <div class="flex justify-between gap-2 mt-3" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" data-close-modal="deleteConfirmModal">Cancel</button>
+        <button type="submit" class="btn btn-danger">Delete Task</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- In-App Smart Reminders & Future-Self Drawer Modal -->
+<div class="modal-backdrop" id="reminderDrawerModal" role="dialog" aria-modal="true" aria-labelledby="reminderDrawerTitle">
+  <div class="modal-dialog">
+    <div class="flex items-center justify-between mb-2">
+      <div>
+        <h3 id="reminderDrawerTitle" style="margin:0;">Future-Self Reminders</h3>
+        <p class="text-xs text-muted" style="margin:0.15rem 0 0;">Gentle, purpose-driven nudges—never guilt or shame.</p>
+      </div>
+      <button type="button" class="btn-icon" data-close-modal="reminderDrawerModal" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="card mb-2" style="padding:0.8rem 1rem; background:var(--surface-subtle);">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs text-muted" id="browserNotifStatus">Checking browser notification status...</span>
+        <button type="button" class="btn btn-secondary btn-sm" id="enableBrowserNotifBtn">Enable Browser Notifications</button>
+      </div>
+    </div>
+
+    <div id="reminderDrawerList">
+      <p class="text-sm text-muted">Loading reminders...</p>
+    </div>
+  </div>
+</div>

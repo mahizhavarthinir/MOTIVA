@@ -1,0 +1,293 @@
+<%- include('../partials/head') %>
+<div class="app-shell">
+  <%- include('../partials/sidebar') %>
+
+  <div class="main-area">
+    <%- include('../partials/topbar', { topbarTitle: 'Dashboard' }) %>
+
+    <main class="content-container">
+      <%- include('../partials/flash') %>
+
+      <!-- Hero Greeting + Daily Quote -->
+      <section class="hero-banner">
+        <div style="flex:1; min-width:0;">
+          <h1 class="hero-greeting"><%= analytics.greeting %>, <%= currentUser.name %>!</h1>
+          <div class="hero-date"><%= analytics.readableDate %> &bull; <%= encouragement.badge %></div>
+
+          <div class="hero-quote-box">
+            <p class="hero-quote-text">"<%= dailyQuote.quote %>"</p>
+            <div class="flex items-center justify-between gap-2 mt-1">
+              <span class="hero-quote-author">&mdash; <%= dailyQuote.author %> (<%= dailyQuote.category %>)</span>
+              <form action="/motivation/quotes/favorite" method="POST" style="display:inline;">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <input type="hidden" name="quote" value="<%= dailyQuote.quote %>" />
+                <input type="hidden" name="author" value="<%= dailyQuote.author %>" />
+                <input type="hidden" name="category" value="<%= dailyQuote.category %>" />
+                <button type="submit" class="btn btn-sm" style="background:rgba(255,255,255,0.16); color:#fff; border:1px solid rgba(255,255,255,0.22);">
+                  <%= isFavoriteQuote ? '★ Saved Quote' : '☆ Save Quote' %>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1 hero-actions">
+          <button type="button" class="btn btn-primary" style="background:#ffffff; color:#1e1b4b; box-shadow:0 8px 20px rgba(0,0,0,0.18);" data-open-modal="quickCreateTaskModal">
+            + Create New Task
+          </button>
+          <a href="/tasks/new" class="text-xs" style="color:#c7d2fe; text-decoration:underline;">Open full task planner</a>
+        </div>
+      </section>
+
+      <!-- 6 Real-Data Statistic Cards -->
+      <section class="stats-grid" aria-label="Task Statistics">
+        <div class="stat-card stat-accent-navy">
+          <div class="stat-label">Total Tasks</div>
+          <div class="stat-value"><%= analytics.counts.total %></div>
+          <div class="stat-sub">All personal tasks</div>
+        </div>
+
+        <div class="stat-card stat-accent-emerald">
+          <div class="stat-label">Completed</div>
+          <div class="stat-value"><%= analytics.counts.completed %></div>
+          <div class="stat-sub"><%= analytics.overallCompletionPct %>% overall</div>
+        </div>
+
+        <div class="stat-card stat-accent-lavender">
+          <div class="stat-label">Pending</div>
+          <div class="stat-value"><%= analytics.counts.pending %></div>
+          <div class="stat-sub">Ready to begin</div>
+        </div>
+
+        <div class="stat-card stat-accent-blue">
+          <div class="stat-label">In Progress</div>
+          <div class="stat-value"><%= analytics.counts.inProgress %></div>
+          <div class="stat-sub">Currently active</div>
+        </div>
+
+        <div class="stat-card stat-accent-rose">
+          <div class="stat-label">Overdue</div>
+          <div class="stat-value"><%= analytics.counts.overdue %></div>
+          <div class="stat-sub">Gentle restart ready</div>
+        </div>
+
+        <div class="stat-card stat-accent-amber">
+          <div class="stat-label">Daily Completion</div>
+          <div class="stat-value"><%= analytics.dailyCompletionPct %>%</div>
+          <div class="stat-sub"><%= analytics.counts.completedToday %> done today</div>
+        </div>
+      </section>
+
+      <!-- Task Completion Progress Bar + Daily Encouragement -->
+      <section class="card mb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+          <div>
+            <h2 class="card-title"><%= encouragement.title %></h2>
+            <p class="text-sm text-muted" style="margin:0.15rem 0 0;"><%= encouragement.message %></p>
+          </div>
+          <div class="text-sm fw-700" style="color:var(--lavender-700);">
+            <%= analytics.counts.completed %> / <%= analytics.counts.total %> tasks completed (<%= analytics.overallCompletionPct %>%)
+          </div>
+        </div>
+        <div class="progress-track mt-1">
+          <div class="progress-fill" style="width: <%= analytics.overallCompletionPct %>%;"></div>
+        </div>
+      </section>
+
+      <!-- Signature Feature: Future-Self Messages & Overdue Reminders -->
+      <% if (activeReminders.length > 0 || overdueTasks.length > 0) { %>
+        <section class="card mb-3" style="border-color:var(--lavender-200); background:linear-gradient(135deg,#ffffff 0%,#faf8ff 100%);">
+          <div class="card-header">
+            <div>
+              <span class="future-self-tag">Future-Self Motivation Engine</span>
+              <h2 class="card-title mt-1">Kind Reminders &amp; Two-Minute Nudges</h2>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" data-open-modal="reminderDrawerModal">Manage All Reminders</button>
+          </div>
+
+          <div class="grid-2">
+            <% activeReminders.forEach(rem => { %>
+              <div class="future-self-card" data-reminder-id="<%= rem.id %>" style="margin-bottom:0;">
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <span class="future-self-tag"><%= rem.isOverdue ? 'Due Reminder' : 'Scheduled Now' %></span>
+                  <span class="badge badge-priority-<%= rem.priority %>"><%= rem.priority %></span>
+                </div>
+                <h3 style="margin:0.35rem 0 0.25rem; font-size:1rem;"><%= rem.title %></h3>
+                <p class="text-sm fw-600" style="margin:0 0 0.25rem; color:var(--lavender-700);">"<%= rem.futureMessage.headline %>"</p>
+                <p class="text-xs text-muted" style="margin:0 0 0.35rem;"><%= rem.futureMessage.body %></p>
+                <p class="text-xs" style="margin:0 0 0.75rem;"><strong>Next step:</strong> <%= rem.futureMessage.actionPrompt %></p>
+                <div class="flex flex-wrap gap-1">
+                  <button
+                    type="button"
+                    class="btn btn-starter js-open-starter"
+                    data-task-id="<%= rem.task_id %>"
+                    data-task-title="<%= rem.title %>"
+                    data-task-starter="<%= rem.starter_action || '' %>"
+                    data-task-minutes="<%= rem.estimated_minutes || 30 %>"
+                    data-task-status="<%= rem.task_status %>"
+                    data-task-reason="<%= rem.personal_reason || '' %>"
+                  >
+                    START MY 2-MINUTE ACTION
+                  </button>
+                  <button type="button" class="btn btn-outline btn-sm js-rem-snooze" data-id="<%= rem.id %>" data-min="5">Snooze 5m</button>
+                  <button type="button" class="btn btn-outline btn-sm js-rem-snooze" data-id="<%= rem.id %>" data-min="15">15m</button>
+                  <button type="button" class="btn btn-outline btn-sm js-rem-snooze" data-id="<%= rem.id %>" data-min="60">1h</button>
+                  <button type="button" class="btn btn-secondary btn-sm js-rem-complete" data-id="<%= rem.id %>">Mark Done</button>
+                  <button type="button" class="btn btn-outline btn-sm js-rem-dismiss" data-id="<%= rem.id %>">Dismiss</button>
+                </div>
+              </div>
+            <% }) %>
+
+            <% overdueTasks.forEach(ot => { %>
+              <div class="future-self-card" style="margin-bottom:0; background:linear-gradient(135deg,#ffffff 0%,#fff8f9 100%); border-color:#fecdd3;">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="badge badge-overdue">Gentle Restart &bull; Due <%= ot.due_date %></span>
+                  <span class="badge badge-category"><%= ot.category %></span>
+                </div>
+                <h3 style="margin:0.35rem 0 0.25rem; font-size:1rem;"><%= ot.title %></h3>
+                <p class="text-xs text-muted" style="margin:0 0 0.6rem;">
+                  <%= ot.personal_reason ? `Remember why you chose this: "${ot.personal_reason}".` : 'No guilt for past days—every moment is a clean starting line.' %>
+                </p>
+                <div class="flex flex-wrap gap-1">
+                  <button
+                    type="button"
+                    class="btn btn-starter js-open-starter"
+                    data-task-id="<%= ot.id %>"
+                    data-task-title="<%= ot.title %>"
+                    data-task-starter="<%= ot.starter_action || '' %>"
+                    data-task-minutes="<%= ot.estimated_minutes || 30 %>"
+                    data-task-status="<%= ot.status %>"
+                    data-task-reason="<%= ot.personal_reason || '' %>"
+                  >
+                    START MY 2-MINUTE ACTION
+                  </button>
+                  <a href="/tasks/<%= ot.id %>/edit" class="btn btn-outline btn-sm">Reschedule</a>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        </section>
+      <% } %>
+
+      <!-- Charts Row: Daily Productivity & Weekly Progress -->
+      <section class="grid-2 mb-3">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Daily Productivity Distribution</h2>
+            <a href="/productivity" class="text-xs fw-600" style="color:var(--lavender-700);">Full Analytics &rarr;</a>
+          </div>
+          <div class="chart-box">
+            <canvas id="dailyProductivityChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Weekly Progress (Last 7 Days)</h2>
+            <span class="text-xs text-muted"><%= analytics.counts.weeklyCompletedTotal %> completed this week</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="weeklyProgressChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Workspace Grid: Today's Tasks + Upcoming Deadlines & Activity -->
+      <section class="grid-dashboard">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Today's Tasks</h2>
+            <a href="/tasks/today" class="text-xs fw-600" style="color:var(--lavender-700);">View all today &rarr;</a>
+          </div>
+
+          <% if (todaysTasks.length === 0) { %>
+            <div class="empty-state">
+              <p class="fw-600" style="margin:0 0 0.3rem;">No tasks scheduled for today yet</p>
+              <p class="text-sm text-muted" style="margin:0 0 1rem;">Add a task with a 2-minute starter action to build calm momentum.</p>
+              <button type="button" class="btn btn-primary btn-sm" data-open-modal="quickCreateTaskModal">+ Create New Task</button>
+            </div>
+          <% } else { %>
+            <div class="task-list">
+              <% todaysTasks.forEach(task => { %>
+                <%- include('../partials/taskCard', { task, todayYmd: analytics.todayYmd }) %>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+
+        <div class="flex" style="flex-direction:column; gap:1.25rem;">
+          <!-- Upcoming Deadlines -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Upcoming Deadlines</h2>
+              <a href="/tasks/upcoming" class="text-xs fw-600" style="color:var(--lavender-700);">View all &rarr;</a>
+            </div>
+            <% if (upcomingDeadlines.length === 0) { %>
+              <p class="text-sm text-muted" style="margin:0;">No upcoming deadlines scheduled.</p>
+            <% } else { %>
+              <div class="flex" style="flex-direction:column; gap:0.65rem;">
+                <% upcomingDeadlines.forEach(item => { %>
+                  <div class="flex items-center justify-between gap-2" style="padding:0.6rem 0.75rem; background:var(--surface-subtle); border-radius:10px; border:1px solid var(--border);">
+                    <div style="min-width:0;">
+                      <div class="fw-600 text-sm" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><%= item.title %></div>
+                      <div class="text-xs text-muted"><%= item.category %> &bull; Due <%= item.due_date %></div>
+                    </div>
+                    <span class="badge badge-priority-<%= item.priority %>"><%= item.priority %></span>
+                  </div>
+                <% }) %>
+              </div>
+            <% } %>
+          </div>
+
+          <!-- Upcoming Reminders -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Upcoming Reminders</h2>
+              <span class="text-xs text-muted"><%= upcomingReminders.length %> scheduled</span>
+            </div>
+            <% if (upcomingReminders.length === 0) { %>
+              <p class="text-sm text-muted" style="margin:0;">No upcoming reminders. Set one when creating or editing a task.</p>
+            <% } else { %>
+              <div class="flex" style="flex-direction:column; gap:0.6rem;">
+                <% upcomingReminders.slice(0, 5).forEach(rem => { %>
+                  <div class="flex items-center justify-between gap-2" style="padding:0.55rem 0.75rem; background:var(--lavender-50); border-radius:10px;">
+                    <div style="min-width:0;">
+                      <div class="fw-600 text-sm" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><%= rem.title %></div>
+                      <div class="text-xs text-muted js-local-datetime" data-iso="<%= rem.snoozed_until || rem.scheduled_at %>"><%= rem.snoozed_until || rem.scheduled_at %></div>
+                    </div>
+                    <span class="badge badge-category"><%= rem.status === 'snoozed' ? 'Snoozed' : 'Scheduled' %></span>
+                  </div>
+                <% }) %>
+              </div>
+            <% } %>
+          </div>
+
+          <!-- Recent Activity -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Recent Activity</h2>
+            </div>
+            <% if (analytics.recentActivity.length === 0) { %>
+              <p class="text-sm text-muted" style="margin:0;">Your recent progress will appear here.</p>
+            <% } else { %>
+              <div class="flex" style="flex-direction:column; gap:0.55rem;">
+                <% analytics.recentActivity.slice(0, 6).forEach(act => { %>
+                  <div class="flex items-center justify-between gap-2 text-xs" style="padding-bottom:0.45rem; border-bottom:1px solid var(--slate-100);">
+                    <span><%= act.details || act.action %></span>
+                    <span class="text-muted js-local-datetime" data-iso="<%= act.created_at %>"><%= act.created_at %></span>
+                  </div>
+                <% }) %>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script type="application/json" id="motiva-chart-data"><%- JSON.stringify(analytics) %></script>
+<script src="/vendor/chart.js/chart.umd.min.js"></script>
+<script src="/js/charts.js"></script>
+<%- include('../partials/modals') %>
+<%- include('../partials/scripts') %>

@@ -1,0 +1,81 @@
+<%- include('partials/head') %>
+
+<header class="public-nav">
+  <a href="/" class="flex items-center gap-1">
+    <div class="brand-logo" style="width:36px; height:36px; font-size:1rem;">M</div>
+    <div>
+      <div class="fw-700" style="font-size:1.15rem; letter-spacing:0.03em;">MOTIVA</div>
+      <div class="text-xs text-muted">Small Steps. Strong Mind. Big Achievements.</div>
+    </div>
+  </a>
+  <div class="flex items-center gap-1">
+    <a href="/login" class="btn btn-outline btn-sm">Sign In</a>
+    <a href="/register" class="btn btn-primary btn-sm">Get Started Free</a>
+  </div>
+</header>
+
+<main>
+  <section class="landing-hero">
+    <div>
+      <span class="future-self-tag">Personal Productivity Companion</span>
+      <h1 class="landing-headline">Turn overwhelm into calm, purposeful momentum.</h1>
+      <p class="text-muted" style="font-size:1.06rem; max-width:560px;">
+        MOTIVA goes beyond ordinary checklists. Connect every task to your personal purpose, start in just two minutes with <strong>Just Start</strong>, and receive compassionate <strong>Future-Self Messages</strong> when reminders arrive.
+      </p>
+      <div class="flex flex-wrap gap-2 mt-3">
+        <a href="/register" class="btn btn-primary">Create Your Free Workspace</a>
+        <a href="/login" class="btn btn-secondary">Sign In to Dashboard</a>
+      </div>
+      <div class="flex flex-wrap gap-3 mt-3 text-xs text-muted">
+        <span>&#10003; Future-Self Motivation Engine</span>
+        <span>&#10003; Two-Minute Starter Timer</span>
+        <span>&#10003; Real-Time Analytics & Streaks</span>
+      </div>
+    </div>
+
+    <div class="card" style="padding:1.5rem; background:linear-gradient(155deg,#ffffff 0%,#f5f3ff 65%,#eff6ff 100%);">
+      <div class="future-self-card" style="margin-bottom:1rem;">
+        <div class="flex items-center justify-between mb-1">
+          <span class="future-self-tag">Future-Self Message</span>
+          <span class="badge badge-priority-High">Focus</span>
+        </div>
+        <h3 style="margin:0.4rem 0 0.25rem; font-size:1.05rem;">Learn JavaScript</h3>
+        <p class="text-sm fw-600" style="margin:0 0 0.3rem; color:var(--lavender-700);">"Your future self is built by the small things you do today."</p>
+        <p class="text-xs text-muted" style="margin:0 0 0.6rem;">Why: "I want to become a professional full-stack developer."</p>
+        <div class="task-motivation-strip" style="margin-top:0;">
+          <div class="text-xs fw-600">2-Minute Action: Open my code editor and write one function.</div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between" style="padding:0.75rem 1rem; background:#ffffff; border-radius:12px; border:1px solid var(--border);">
+        <div>
+          <div class="text-xs text-muted">Daily Completion</div>
+          <div class="fw-700" style="font-size:1.15rem;">Small steps add up</div>
+        </div>
+        <span class="btn btn-starter">START MY 2-MINUTE ACTION</span>
+      </div>
+    </div>
+  </section>
+
+  <section style="max-width:1200px; margin:0 auto; padding:1rem 2rem 4rem;">
+    <div class="grid-3">
+      <div class="card card-hover">
+        <span class="badge badge-category mb-1">Signature Feature</span>
+        <h3 style="margin:0.4rem 0;">Future-Self Messages</h3>
+        <p class="text-sm text-muted" style="margin:0;">Every task captures your "why" and a 2-minute starter. Reminders encourage you with personalized, shame-free messages.</p>
+      </div>
+      <div class="card card-hover">
+        <span class="badge badge-priority-Medium mb-1">Just Start</span>
+        <h3 style="margin:0.4rem 0;">Two-Minute Starter</h3>
+        <p class="text-sm text-muted" style="margin:0;">Feeling stuck? Launch a built-in 2-minute countdown focused only on the smallest possible opening action.</p>
+      </div>
+      <div class="card card-hover">
+        <span class="badge badge-status-Completed mb-1">Real Insights</span>
+        <h3 style="margin:0.4rem 0;">Motivation & Analytics</h3>
+        <p class="text-sm text-muted" style="margin:0;">Track daily, weekly, and monthly completion rates, gentle consistency streaks, personal goals, and favorite quotes.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/scripts') %>

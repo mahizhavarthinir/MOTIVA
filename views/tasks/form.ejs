@@ -1,0 +1,128 @@
+<%- include('../partials/head') %>
+<div class="app-shell">
+  <%- include('../partials/sidebar') %>
+
+  <div class="main-area">
+    <%- include('../partials/topbar', { topbarTitle: mode === 'edit' ? 'Edit Task' : 'Create New Task' }) %>
+
+    <main class="content-container">
+      <%- include('../partials/flash') %>
+
+      <div style="max-width:780px; margin:0 auto;">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h1 style="margin:0; font-size:1.55rem;"><%= mode === 'edit' ? 'Edit Task' : 'Create a Purposeful Task' %></h1>
+            <p class="text-sm text-muted" style="margin:0.2rem 0 0;">Attach your "why" and a 2-minute starter so your future self has momentum.</p>
+          </div>
+          <a href="/tasks" class="btn btn-outline btn-sm">&larr; Back to Tasks</a>
+        </div>
+
+        <% if (errors && errors.length > 0) { %>
+          <div class="alert alert-error" style="display:block;">
+            <ul style="margin:0; padding-left:1.1rem;">
+              <% errors.forEach(err => { %>
+                <li><%= err.msg %></li>
+              <% }) %>
+            </ul>
+          </div>
+        <% } %>
+
+        <div class="card">
+          <form action="<%= mode === 'edit' ? `/tasks/${task.id}` : '/tasks' %>" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <input type="hidden" name="tz_offset" value="0" />
+
+            <div class="form-group">
+              <label class="form-label" for="taskTitle">Task Title *</label>
+              <input class="form-control" id="taskTitle" name="title" type="text" required maxlength="160" value="<%= task.title || '' %>" placeholder="e.g., Learn JavaScript" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="taskDesc">Description</label>
+              <textarea class="form-control" id="taskDesc" name="description" rows="3" placeholder="Add helpful context, resources, or notes..."><%= task.description || '' %></textarea>
+            </div>
+
+            <div class="grid-3">
+              <div class="form-group">
+                <label class="form-label" for="taskCategory">Category</label>
+                <select class="form-control" id="taskCategory" name="category">
+                  <% categories.forEach(cat => { %>
+                    <option value="<%= cat %>" <%= task.category === cat ? 'selected' : '' %>><%= cat %></option>
+                  <% }) %>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="taskPriority">Priority</label>
+                <select class="form-control" id="taskPriority" name="priority">
+                  <% priorities.forEach(p => { %>
+                    <option value="<%= p %>" <%= task.priority === p ? 'selected' : '' %>><%= p %></option>
+                  <% }) %>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="taskStatus">Status</label>
+                <select class="form-control" id="taskStatus" name="status">
+                  <% statuses.forEach(s => { %>
+                    <option value="<%= s %>" <%= task.status === s ? 'selected' : '' %>><%= s %></option>
+                  <% }) %>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="form-group">
+                <label class="form-label" for="taskStart">Start Date</label>
+                <input class="form-control" id="taskStart" name="start_date" type="date" value="<%= task.start_date || '' %>" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="taskDue">Due Date</label>
+                <input class="form-control" id="taskDue" name="due_date" type="date" value="<%= task.due_date || '' %>" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="taskMinutes">Estimated Duration (Minutes)</label>
+                <input class="form-control" id="taskMinutes" name="estimated_minutes" type="number" min="2" max="1440" value="<%= task.estimated_minutes || 30 %>" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="taskReminder">Reminder Date &amp; Time</label>
+              <input
+                class="form-control"
+                id="taskReminder"
+                name="reminder_at"
+                type="datetime-local"
+                data-iso="<%= task.reminder_at || '' %>"
+              />
+              <div class="form-hint">If the task is still incomplete at reminder time, MOTIVA generates a personalized Future-Self message.</div>
+            </div>
+
+            <div class="card mb-2" style="background:linear-gradient(135deg,var(--lavender-50),var(--blue-50)); border-color:var(--lavender-200);">
+              <span class="future-self-tag mb-1">Future-Self Motivation &amp; Two-Minute Starter</span>
+              <div class="form-group mt-1">
+                <label class="form-label" for="taskReason">1. Why is this task important to you?</label>
+                <textarea class="form-control" id="taskReason" name="personal_reason" rows="2" maxlength="500" placeholder="e.g., I want to become a professional full-stack developer."><%= task.personal_reason || '' %></textarea>
+              </div>
+
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="taskStarter">2. What is the smallest action you can take in two minutes?</label>
+                <input class="form-control" id="taskStarter" name="starter_action" type="text" maxlength="300" value="<%= task.starter_action || '' %>" placeholder="e.g., Open my code editor and write one function." />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 mt-3">
+              <a href="/tasks" class="btn btn-outline">Cancel</a>
+              <button type="submit" class="btn btn-primary"><%= mode === 'edit' ? 'Save Changes' : 'Create Task' %></button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('../partials/modals') %>
+<%- include('../partials/scripts') %>

@@ -1,0 +1,79 @@
+<%- include('../partials/head') %>
+<div class="app-shell">
+  <%- include('../partials/sidebar') %>
+
+  <div class="main-area">
+    <%- include('../partials/topbar', { topbarTitle: 'Settings' }) %>
+
+    <main class="content-container">
+      <%- include('../partials/flash') %>
+
+      <div style="max-width:760px; margin:0 auto; display:flex; flex-direction:column; gap:1.25rem;">
+        <div class="card mb-3">
+          <h2 class="card-title mb-2">Preferences &amp; Reminders</h2>
+          <form action="/settings" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+            <div class="form-group">
+              <label class="form-label" for="setTz">Local Timezone</label>
+              <select class="form-control" id="setTz" name="timezone">
+                <% const tzOptions = commonTimezones.includes(currentUser.timezone) ? commonTimezones : [currentUser.timezone, ...commonTimezones]; %>
+                <% tzOptions.forEach(tz => { %>
+                  <option value="<%= tz %>" <%= currentUser.timezone === tz ? 'selected' : '' %>><%= tz %></option>
+                <% }) %>
+              </select>
+              <div class="form-hint">Used for local time greetings, today's tasks, and daily completion analytics.</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="setGoal">Daily Task Target</label>
+              <input class="form-control" id="setGoal" name="daily_goal" type="number" min="1" max="20" value="<%= currentUser.daily_goal || 3 %>" />
+            </div>
+
+            <div class="form-group">
+              <label class="flex items-center gap-1" style="cursor:pointer;">
+                <input type="checkbox" name="notifications_enabled" value="on" <%= currentUser.notifications_enabled ? 'checked' : '' %> />
+                <span class="text-sm fw-600">Enable Smart Reminder Notifications</span>
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save Preferences</button>
+          </form>
+        </div>
+
+        <div class="card mb-3">
+          <h2 class="card-title mb-1">Browser Notifications</h2>
+          <p class="text-sm text-muted" id="browserNotifStatus">Checking browser notification permission...</p>
+          <button type="button" class="btn btn-secondary btn-sm" id="enableBrowserNotifBtn">Request Browser Notification Permission</button>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title mb-2">Update Password</h2>
+          <form action="/settings/password" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+            <div class="form-group">
+              <label class="form-label" for="curPass">Current Password</label>
+              <input class="form-control" id="curPass" name="current_password" type="password" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="newPass">New Password</label>
+              <input class="form-control" id="newPass" name="new_password" type="password" required minlength="8" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="confNewPass">Confirm New Password</label>
+              <input class="form-control" id="confNewPass" name="confirm_new_password" type="password" required minlength="8" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Update Password</button>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('../partials/modals') %>
+<%- include('../partials/scripts') %>
